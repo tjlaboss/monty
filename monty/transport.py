@@ -8,7 +8,7 @@ import typing
 import random
 import numpy as np
 import numpy.random as nprand
-from monty import Particle, Geometry
+from monty import Particle, Geometry, LinearFluxHistogramTally
 import monty.keys as K
 
 
@@ -33,6 +33,7 @@ class TransportWorker:
 			number: int,
 			particle_range: typing.Collection[int],
 			geo: Geometry,
+			flux_tally: LinearFluxHistogramTally,
 	):
 		"""A single worker that takes a chunk of the whole problem
 		
@@ -48,15 +49,23 @@ class TransportWorker:
 		
 		geo: Geometry
 			The problem geometry through which to transport particles
+		
+		flux_tally: LinearFluxHistogramTally
+			A tally to contribute to every active batch
 		"""
 		self.number = number
 		self._particle_range = particle_range
 		self._size = len(particle_range)
 		self._geo = geo
+		self._master_tally = flux_tally
 	
 	@property
 	def size(self):
 		return self._size
+	
+	@property
+	def flux_tally(self):
+		return self._master_tally
 	
 	def batch(
 			self,
@@ -78,7 +87,7 @@ class TransportWorker:
 		
 		Returns:
 		--------
-		result: TransporResult
+		result: TransportResult
 			An object containing the results of this transport batch
 		"""
 		fission_bank = np.copy(fission_bank)
@@ -91,6 +100,7 @@ class TransportWorker:
 		eigenvalue_numer = 0.0
 		eigenvalue_denom = self._size
 		leakers = 0
+		flux_tally = None if not active else self._master_tally.clone()
 		for p, x in zip(self._particle_range, fission_x):
 			neutron = Particle(p, x)
 			i = p - min(self._particle_range)
@@ -106,8 +116,7 @@ class TransportWorker:
 						break
 				# If so, tally the flux here.
 				if active:
-					# TODO: tally flux in the appropriate bin.
-					pass
+					flux_tally.score_flux(neutron.x)
 				# If so, it is time for the neutron to interact.
 				reaction = region.material.sample_interaction()
 				if reaction == K.RX_S:
@@ -131,8 +140,11 @@ class TransportWorker:
 		result = TransportResult()
 		result.fission_bank = fission_bank
 		if active:
+			self._master_tally.subsume_tally(flux_tally)
 			result.keff = eigenvalue_numer / eigenvalue_denom
-			result.flux_tally = None  # TODO
+			# I can't decide which flux tally this should return...
+			# result.flux_tally = flux_tally
+			result.flux_tally = self._master_tally
 			result.leakers = leakers
 		return result
 	
