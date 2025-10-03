@@ -101,8 +101,8 @@ class TransportWorker:
 		eigenvalue_denom = self._size
 		leakers = 0
 		flux_tally = None if not active else self._master_tally.clone()
-		for p, x in zip(self._particle_range, fission_x):
-			neutron = Particle(p, x)
+		for p, x0 in zip(self._particle_range, fission_x):
+			neutron = Particle(p, x0)
 			i = p - min(self._particle_range)
 			while True:
 				region = self._geo.locate_region(neutron.x)
