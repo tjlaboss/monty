@@ -27,6 +27,10 @@ class Tally(abc.ABC):
 	@property
 	def lower_bounds(self) -> NDArray[float]:
 		return self._lower_bounds
+
+	@abc.abstractmethod
+	def clone(self) -> "Tally":
+		pass
 	
 	def uncertainties(self):
 		"""Uncertainties using Poisson statistics."""
@@ -46,6 +50,16 @@ class LinearFluxHistogramTally(Tally):
 		self._lower_bounds = np.arange(xmin, xmax, dx)
 		self._nbins = len(self._lower_bounds)
 		self._scores = np.zeros(self._nbins)
+	
+	def clone(self) -> "LinearFluxHistogramTally":
+		"""Make a fresh tally just like this one."""
+		TallyClass = self.__class__
+		new_tally = TallyClass(
+			xmin=self._xmin,
+			xmax=self._xmax,
+			dx=self._dx
+		)
+		return new_tally
 	
 	def score_flux(
 			self,
