@@ -2,4 +2,5 @@ import monty.keys
 from monty.material import Material
 from monty.particle import Particle
 from monty.geometry import Geometry
-from transport import TransportWorker, TransportResult
+from monty.transport import TransportWorker, TransportResult
+from monty.tally import Tally, LinearFluxHistogramTally
