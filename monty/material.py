@@ -4,6 +4,7 @@ Material
 A material with macroscopic cross sections
 """
 import random
+from monty import keys
 
 class Material:
 	"""A 1GXS Material"""
@@ -39,6 +40,6 @@ class Material:
 	def sample_interaction(self):
 		x = random.random()*self._sigma_t
 		if x < self._sigma_a:
-			return "absorption"
+			return keys.RX_A
 		else:
-			return "scatter"
+			return keys.RX_S
