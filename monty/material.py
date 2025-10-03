@@ -4,6 +4,7 @@ Material
 A material with macroscopic cross sections
 """
 import random
+import math
 from monty import keys
 
 class Material:
@@ -37,9 +38,15 @@ class Material:
 	def nu_sigma_f(self):
 		return self._nu_sigma_f
 	
-	def sample_interaction(self):
+	def sample_interaction(self) -> str:
+		"""Sample the interaction type when a collision occurs"""
 		x = random.random()*self._sigma_t
 		if x < self._sigma_a:
 			return keys.RX_A
 		else:
 			return keys.RX_S
+	
+	def sample_distance(self) -> float:
+		"""Sample the distance to the next interaction in this material"""
+		x = random.random()
+		return -math.log(x)/self._sigma_t
