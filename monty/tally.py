@@ -32,6 +32,7 @@ class Tally(abc.ABC):
 	def clone(self) -> "Tally":
 		pass
 	
+	@property
 	def uncertainties(self):
 		"""Uncertainties using Poisson statistics."""
 		return np.sqrt(self._scores)
