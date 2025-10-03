@@ -1,0 +1,44 @@
+"""
+Material
+
+A material with macroscopic cross sections
+"""
+import random
+
+class Material:
+	"""A 1GXS Material"""
+	def __init__(
+			self,
+			name: str,
+			sigma_a: float,
+			sigma_s: float,
+			nu_sigma_f: float,
+	):
+		self.name = name
+		self._sigma_a = sigma_a
+		self._sigma_s = sigma_s
+		self._nu_sigma_f = nu_sigma_f
+		self._sigma_t = sigma_a + sigma_s
+	
+	@property
+	def sigma_a(self):
+		return self._sigma_a
+	
+	@property
+	def sigma_s(self):
+		return self._sigma_s
+	
+	@property
+	def sigma_t(self):
+		return self._sigma_t
+	
+	@property
+	def nu_sigma_f(self):
+		return self._nu_sigma_f
+	
+	def sample_interaction(self):
+		x = random.random()*self._sigma_t
+		if x < self._sigma_a:
+			return "absorption"
+		else:
+			return "scatter"
