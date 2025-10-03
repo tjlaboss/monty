@@ -40,13 +40,13 @@ class Material:
 	
 	def sample_interaction(self) -> str:
 		"""Sample the interaction type when a collision occurs"""
-		x = random.random()*self._sigma_t
-		if x < self._sigma_a:
+		sig = random.random()*self._sigma_t
+		if sig < self._sigma_a:
 			return keys.RX_A
 		else:
 			return keys.RX_S
 	
 	def sample_distance(self) -> float:
 		"""Sample the distance to the next interaction in this material"""
-		x = random.random()
-		return -math.log(x)/self._sigma_t
+		xi = random.random()
+		return -math.log(xi)/self._sigma_t
