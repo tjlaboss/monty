@@ -65,9 +65,9 @@ class Geometry:
 			self,
 			x: float
 	) -> typing.Union[Region, None]:
-		if not self.min() < x < self.max():
+		if not self.min() <= x <= self.max():
 			return None
 		for limit, region in self.regions.items():
-			if x < limit:
+			if x <= limit:
 				return region
 		raise ValueError(f"Could not locate any region at x={x}")
