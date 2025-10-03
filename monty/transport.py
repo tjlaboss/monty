@@ -108,12 +108,15 @@ class TransportWorker:
 				region = self._geo.locate_region(neutron.x)
 				distance = region.material.sample_distance()
 				neutron.walk(distance)
+				leak = False
 				# Check if we are still in the geometry.
-				if neutron < self._geo.min():
+				if neutron.x < self._geo.min():
 					leak = self.__handle_w_boundary(neutron)
-					if leak:
-						leakers += 1
-						break
+				elif neutron.x > self._geo.max():
+					leak = self.__handle_e_boundary(neutron)
+				if leak:
+					leakers += 1
+					break
 				# If so, tally the flux here.
 				if active:
 					flux_tally.score_flux(neutron.x)
