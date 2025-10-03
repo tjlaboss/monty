@@ -20,6 +20,7 @@ class Material:
 		self._sigma_a = sigma_a
 		self._sigma_s = sigma_s
 		self._nu_sigma_f = nu_sigma_f
+		self._kinf = nu_sigma_f/sigma_a
 		self._sigma_t = sigma_a + sigma_s
 	
 	@property
@@ -37,6 +38,10 @@ class Material:
 	@property
 	def nu_sigma_f(self):
 		return self._nu_sigma_f
+	
+	@property
+	def kinf(self):
+		return self._kinf
 	
 	def sample_interaction(self) -> str:
 		"""Sample the interaction type when a collision occurs"""
