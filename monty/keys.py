@@ -16,7 +16,7 @@ REGIONS = "regions"
 REG_NAME = "name"
 REG_MAT = "material"
 REG_X = "width"
-BC_VACUUM = "vaccum"
+BC_VACUUM = "vacuum"
 BC_REFLECT = "reflective"
 BC_PERIODIC = "periodic"
 # Materials block
