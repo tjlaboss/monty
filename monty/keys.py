@@ -25,7 +25,7 @@ SIGMA_A = "SigmaA"
 SIGMA_S = "SigmaS"
 NU_SIGMA_F = "nuSigmaF"
 # Tallies block
-TALS = "TALLIES"
+TALS = "tally"
 TAL_TYPE = "type"
 TAL_RES = "dx"
 TAL_RANGE = "range"
@@ -34,8 +34,6 @@ OP_COLL = "collision"
 OP_TRACK = "tracklength"
 TAL_OPERATORS = (OP_COLL, OP_TRACK)
 FLUX_TYPE = "flux"
-K_TYPE = "eigenvalue"
-TAL_TYPES = (FLUX_TYPE, K_TYPE)
 # Settings block
 SETTINGS = "execution"
 NPARTICLES = "particles"

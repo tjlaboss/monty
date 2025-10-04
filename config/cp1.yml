@@ -23,12 +23,11 @@ materials:
     nuSigmaF: 0.12
 
 
-tallies:
-  - type: flux
-    dx: 5
-    range: [0, 100]
-    operator: collision
-  - type: eigenvalue
+tally:
+  type: flux
+  dx: 5
+  range: [0, 100]
+  operator: collision
 
 
 execution:
