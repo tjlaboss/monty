@@ -158,8 +158,10 @@ class Multiprocessor:
 		print("Uncertainty:")
 		print(self.flux_tally.uncertainties)
 		keff /= (self.active*self.procs)
-		print(f"Final keff: {keff:.5f}")
-		leak_ratio = leakers / (self.active*self.particles)
+		total_particles = self.active*self.particles
+		k_uncert = 1e5*keff*np.sqrt(total_particles - leakers)/total_particles
+		print(f"Final keff: {keff:.5f} +/- {k_uncert:.0f} pcm")
+		leak_ratio = leakers / total_particles
 		leak_uncert = np.sqrt(leakers) / (self.active*self.particles)
 		print(f"Leakage:    {leak_ratio:.2%} +/- {leak_uncert:.2%}")
 	
