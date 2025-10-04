@@ -43,8 +43,8 @@ class Geometry:
 	"""
 	def __init__(
 			self,
-			config: dict,
-			materials: dict[int, Material],
+			config: typing.Mapping,
+			materials: typing.Mapping[int, Material],
 	):
 		self.w = config[keys.BOUND_W]
 		self.e = config[keys.BOUND_E]
