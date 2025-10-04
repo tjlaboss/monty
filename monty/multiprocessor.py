@@ -12,6 +12,7 @@ import multiprocessing as mp
 import monty.transport
 import monty.tally
 import monty.geometry
+import monty.filenames
 
 class Multiprocessor:
 	def __init__(
@@ -199,17 +200,19 @@ class Multiprocessor:
 		leak_uncert = np.sqrt(leakers)/(self.active*self.particles)
 		# Save the results
 		if self.save_to:
-			report = open(os.path.join(self.save_to, "report.txt"), 'w')
+			report_path = os.path.join(self.save_to, monty.filenames.REPORT)
+			report = open(report_path, 'w')
 			streams = (sys.stdout, report)
 			np.savetxt(
-				os.path.join(self.save_to, "flux_tally.txt"),
+				os.path.join(self.save_to, monty.filenames.FLUX_TAL),
 				self.flux_tally.scores
 			)
 			np.savetxt(
-				os.path.join(self.save_to, "flux_uncertainty.txt"),
+				os.path.join(self.save_to, monty.filenames.FLUX_UNCERT),
 				self.flux_tally.uncertainties
 			)
-			with open(os.path.join(self.save_to, "summary.txt"), 'w') as f:
+			summary_path = os.path.join(self.save_to, monty.filenames.SUMMARY)
+			with open(summary_path, 'w') as f:
 				print(f"keff:    {keff:.5f} +/- {k_uncert:.0f} pcm", file=f)
 				print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=f)
 		else:
