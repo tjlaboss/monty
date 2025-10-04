@@ -6,6 +6,7 @@ Various tallies (probably just one)
 import abc
 import numpy as np
 from numpy.typing import NDArray
+from monty import keys
 
 
 class Tally(abc.ABC):
@@ -51,6 +52,16 @@ class LinearFluxHistogramTally(Tally):
 		self._lower_bounds = np.arange(xmin, xmax, dx)
 		self._nbins = len(self._lower_bounds)
 		self._scores = np.zeros(self._nbins)
+	
+	@classmethod
+	def fromConfig(cls, cfg) -> "LinearFluxHistogramTally":
+		xmin, xmax = cfg[keys.TAL_RANGE]
+		tally = cls(
+			xmin=xmin,
+			xmax=xmax,
+			dx=cfg[keys.TAL_RES],
+		)
+		return tally
 	
 	def clone(self) -> "LinearFluxHistogramTally":
 		"""Make a fresh tally just like this one."""
