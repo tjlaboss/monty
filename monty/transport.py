@@ -151,9 +151,8 @@ class TransportWorker:
 		if active:
 			self._master_tally.subsume_tally(flux_tally)
 			result.keff = eigenvalue_numer / eigenvalue_denom
-			# I can't decide which flux tally this should return...
-			# result.flux_tally = flux_tally
-			result.flux_tally = self._master_tally
+			# Return the BATCH flux
+			result.flux_tally = flux_tally
 			result.leakers = leakers
 		return result
 	
