@@ -2,7 +2,7 @@ NPRE 555 Computer Project 1 - tjlaboss
 --------------------------------------
 Due 2025-10-06
 
-Usage:
+Usage (to reproduce results in my report):
 
 ```bash
 python -m monty config/cp1.yml -o output/ -n 32
@@ -16,6 +16,3 @@ For command line options, run:
 ```bash
 python -m -monty --help
 ```
-
-To reproduce my results in the report, run:
-
