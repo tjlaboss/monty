@@ -13,6 +13,7 @@ import monty.transport
 import monty.tally
 import monty.geometry
 import monty.filenames
+import monty.plotter
 
 class Multiprocessor:
 	def __init__(
@@ -198,6 +199,11 @@ class Multiprocessor:
 		k_uncert = 1e5*keff*np.sqrt(total_particles - leakers)/total_particles
 		leak_ratio = leakers/total_particles
 		leak_uncert = np.sqrt(leakers)/(self.active*self.particles)
+		flux_uncertainties = self.flux_tally.uncertainties
+		bin_bounds = np.concatenate((
+			self.flux_tally.lower_bounds,
+			np.array([self.flux_tally.xmax])
+		))
 		# Save the results
 		if self.save_to:
 			report_path = os.path.join(self.save_to, monty.filenames.REPORT)
@@ -209,16 +215,12 @@ class Multiprocessor:
 			)
 			np.savetxt(
 				os.path.join(self.save_to, monty.filenames.FLUX_UNCERT),
-				self.flux_tally.uncertainties
+				flux_uncertainties
 			)
 			summary_path = os.path.join(self.save_to, monty.filenames.SUMMARY)
 			with open(summary_path, 'w') as f:
 				print(f"keff:    {keff:.5f} +/- {k_uncert:.0f} pcm", file=f)
 				print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=f)
-			bin_bounds = np.concatenate((
-				self.flux_tally.lower_bounds,
-				np.array([self.flux_tally.xmax])
-			))
 			np.savetxt(
 				os.path.join(self.save_to, monty.filenames.BINS),
 				bin_bounds
@@ -229,9 +231,22 @@ class Multiprocessor:
 			print("Flux tally:", file=stream)
 			print(self.flux_tally.scores, file=stream)
 			print("Uncertainty:", file=stream)
-			print(self.flux_tally.uncertainties, file=stream)
+			print(flux_uncertainties, file=stream)
 			print(f"Final keff: {keff:.5f} +/- {k_uncert:.0f} pcm", file=stream)
 			print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=stream)
 		if self.save_to:
 			report.close()
+		last_width = self.geo.min()
+		region_widths = []
+		for width in self.geo.regions:
+			new_width = last_width + width
+			region_widths.append((last_width, new_width))
+			last_width = new_width
+		monty.plotter.plot_results(
+			flux_score=self.flux_tally.scores,
+			flux_uncertainty=flux_uncertainties,
+			bins=bin_bounds,
+			output_dir=self.save_to,
+			region_widths=region_widths,
+		)
 	

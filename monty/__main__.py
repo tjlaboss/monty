@@ -10,6 +10,7 @@ import argparse
 import time
 import os
 from multiprocessing import cpu_count
+from matplotlib.pyplot import show
 
 
 def get_arguments():
@@ -32,6 +33,12 @@ def get_arguments():
 		type=int,
 		help=f"Number of processes to use. [Default: {default_count}]"
 	)
+	ap.add_argument(
+		'-p', "--plot-only",
+		action="store_true",
+		default=False,
+		help="Only plot the results"
+	)
 	return ap.parse_args()
 
 def set_random_seed(seed):
@@ -44,14 +51,32 @@ def set_random_seed(seed):
 	npseed(seed)
 
 
+def plot_only(input_file, output_dir):
+	if not os.path.isdir(output_dir):
+		errstr = f"Cannot plot: {output_dir} does not exist."
+		raise NotADirectoryError(errstr)
+	notfound = []
+	for fname in monty.filenames.PLOT_REQUIREMENTS:
+		if not os.path.isfile(os.path.join(output_dir, fname)):
+			notfound.append(fname)
+	if notfound:
+		errstr = "The following files were not found:\n\t"
+		errstr += "\n\t".join(notfound)
+		raise FileNotFoundError(errstr)
+	cfg = monty.load_input_file(input_file)
+	monty.plotter.plot_folder(cfg, output_dir)
+
+
 def main():
 	args = get_arguments()
+	if args.plot_only:
+		exit(plot_only(args.input, args.output))
 	os.makedirs(args.output, exist_ok=True)
 	cfg = monty.load_input_file(args.input)
 	mats = monty.MaterialMapping(cfg[monty.keys.MATS])
 	geom = monty.Geometry(cfg[monty.keys.GEOM], mats)
 	settings = cfg[monty.keys.SETTINGS]
-	set_random_seed(cfg.get(monty.keys.SEED))
+	set_random_seed(settings.get(monty.keys.SEED))
 	processor = monty.Multiprocessor(
 		procs=args.nprocs,
 		particles=settings[monty.keys.NPARTICLES],
@@ -66,6 +91,7 @@ def main():
 	processor.run()
 	tock = time.time()
 	print(f"...Done in {tock - tick:.0f} seconds.")
+	show()
 
 
 if __name__ == "__main__":

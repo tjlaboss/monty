@@ -1,5 +1,6 @@
 import monty.keys
 import monty.filenames
+import monty.plotter
 from monty.material import Material, MaterialMapping
 from monty.particle import Particle
 from monty.geometry import Geometry
