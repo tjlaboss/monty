@@ -6,6 +6,7 @@ python -m monty
 """
 
 import argparse
+from multiprocessing import cpu_count
 
 
 def get_arguments():
@@ -20,6 +21,13 @@ def get_arguments():
 		'-o', "--output",
 		default=".",
 		help="Output directory to write results to"
+	)
+	default_count = cpu_count() // 2
+	ap.add_argument(
+		'-n', "--nprocs",
+		default=default_count,
+		type=int,
+		help=f"Number of processes to use. [Default: {default_count}]"
 	)
 	return ap.parse_args()
 

@@ -32,7 +32,6 @@ tallies:
 
 
 execution:
-  procs: 2
   particles: 1000
   inactive_batches: 1
   active_batches: 5

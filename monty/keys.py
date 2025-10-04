@@ -38,7 +38,6 @@ K_TYPE = "eigenvalue"
 TAL_TYPES = (FLUX_TYPE, K_TYPE)
 # Settings block
 SETTINGS = "execution"
-NPROCS = "procs"
 NPARTICLES = "particles"
 NACTIVE = "active_batches"
 NINACTIVE = "inactive_batches"
