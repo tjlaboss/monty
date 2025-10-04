@@ -18,8 +18,10 @@ class Multiprocessor:
 			particles: int,
 			active: int,
 			inactive: int,
-			tally_dx: float,
 			geo: monty.geometry.Geometry,
+			tally_dx: float,
+			tally_xmin: float=None,
+			tally_xmax: float=None,
 	):
 		self.procs = procs
 		self.particles = particles
@@ -27,9 +29,11 @@ class Multiprocessor:
 		self.inactive = inactive
 		self.geo = geo
 		self.fission_bank = self._populate_fission_bank()
+		if tally_xmin is None: tally_xmin = self.geo.min()
+		if tally_xmax is None: tally_xmax = self.geo.max()
 		self.flux_tally = monty.tally.LinearFluxHistogramTally(
-			xmin=self.geo.min(),
-			xmax=self.geo.max(),
+			xmin=tally_xmin,
+			xmax=tally_xmax,
 			dx=tally_dx,
 		)
 	
