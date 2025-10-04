@@ -10,6 +10,7 @@ import argparse
 import time
 import os
 from multiprocessing import cpu_count
+from matplotlib.pyplot import show
 
 
 def get_arguments():
@@ -75,7 +76,7 @@ def main():
 	mats = monty.MaterialMapping(cfg[monty.keys.MATS])
 	geom = monty.Geometry(cfg[monty.keys.GEOM], mats)
 	settings = cfg[monty.keys.SETTINGS]
-	set_random_seed(cfg.get(monty.keys.SEED))
+	set_random_seed(settings.get(monty.keys.SEED))
 	processor = monty.Multiprocessor(
 		procs=args.nprocs,
 		particles=settings[monty.keys.NPARTICLES],
@@ -90,6 +91,7 @@ def main():
 	processor.run()
 	tock = time.time()
 	print(f"...Done in {tock - tick:.0f} seconds.")
+	show()
 
 
 if __name__ == "__main__":

@@ -98,4 +98,3 @@ def plot_results(
 	plt.tight_layout()
 	if output_dir:
 		plt.savefig(os.path.join(output_dir, filenames.PLOT))
-	plt.show()
