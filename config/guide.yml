@@ -1,0 +1,56 @@
+# Example Problem Input with comments
+
+geometry:
+  # The left-hand side boundary condition. May be "periodic" or "vacuum".
+  w_boundary: "periodic"
+  # The list of regions (cells) with one material.
+  regions:
+      # The name doesn't matter, but was helpful in debugging.
+    - name: "west side"
+      # The material index in "materials" below.
+      material: 1
+      # Size of this region in cm.
+      width: 25
+    - name: "east side"
+      material: 2
+      width: 50
+  e_boundary: "periodic"
+
+
+materials:
+  # The material key can be anything. I just used numbers.
+  1:
+    # The macroscopic absorption cross section (cm^-1)
+    SigmaA: 0.1
+    # The macroscopic scattering cross section (cm^-1)
+    SigmaS: 0.05
+    # The macroscopic nu-fission cross section (cm^-1)
+    nuSigmaF: 0.1
+  2:
+    SigmaA: 0.22
+    SigmaS: 0.05
+    nuSigmaF: 0.11
+
+
+# Why allow multiple tallies when one will do?
+tally:
+  # I only implemented a "flux" score.
+  type: flux
+  # The tally resolution, in cm.
+  dx: 5
+  # The x-minimum and x-maximum values, in cm, for the tally.
+  # It is possible to set a range and dx that aren't evenly divisible.
+  # If that is the case, the last bin will be smaller.
+  range: [0, 100]
+  # I didn't implement track-length but might if I get bored.
+  operator: collision
+
+
+# Execution settings (not including nproc)
+execution:
+  # Number of particles per batch
+  particles: 1000
+  # Number of batches to run ONLY updating fission bank
+  inactive_batches: 1
+  # Number of batches to run and tally on
+  active_batches: 5

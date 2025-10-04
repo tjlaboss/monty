@@ -1,13 +1,21 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/KIC9Ho--)
-[![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=20431210)
-README
--------------------------------------------
-This repository contains a template you can use for your computational project 
-report. It's in the report directory and I hope you'll rename it (try `git mv`) 
-to your own last name (e.g. huff-report.tex) if you decide to use it.
+NPRE 555 Computer Project 1 - tjlaboss
+--------------------------------------
+Due 2025-10-06
 
-However, this is your repository. Create, delete, and reorganize to your 
-heart's content (including rewriting this readme). I strongly recommend 
-separating your source code, data, and output into separate directories. I also 
-would really appreciate instructions, in this readme, that give some 
-instructions on reprocuding your results with this code.
+Usage:
+
+```bash
+python -m monty config/cp1.yml -o output/ -n 32
+```
+
+Monty is a simple Python-based Monte Carlo neutral particle transport code.
+One-group, 1D slab, isotropic in lab frame.
+For a brief input guide, refer to _config/guide.yml_.
+For command line options, run:
+
+```bash
+python -m -monty --help
+```
+
+To reproduce my results in the report, run:
+

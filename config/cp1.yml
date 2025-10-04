@@ -1,0 +1,37 @@
+# CP1 Problem Configuration
+
+geometry:
+  w_boundary: "vacuum"
+  regions:
+    - name: "west side"
+      material: 1
+      width: 50
+    - name: "east side"
+      material: 2
+      width: 50
+  e_boundary: "vacuum"
+
+
+materials:
+  1:
+    SigmaA: 0.12
+    SigmaS: 0.05
+    nuSigmaF: 0.15
+  2:
+    SigmaA: 0.10
+    SigmaS: 0.05
+    nuSigmaF: 0.12
+
+
+tally:
+  type: flux
+  dx: 5
+  range: [0, 100]
+  operator: collision
+
+
+execution:
+  seed: 1
+  particles: 32000
+  inactive_batches: 5
+  active_batches: 10
