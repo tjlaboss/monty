@@ -4,6 +4,8 @@ Multiprocessor
 Monte Carlo is embarrassingly parallel.
 Let's not embarrass ourselves.
 """
+import os
+import sys
 import numpy as np
 import numpy.random as nprand
 import multiprocessing as mp
@@ -22,7 +24,42 @@ class Multiprocessor:
 			tally_dx: float,
 			tally_xmin: float=None,
 			tally_xmax: float=None,
+			save_to: str=None,
 	):
+		"""
+		
+		Parameters:
+		-----------
+		procs: int
+			Number of processes to use
+		
+		particles: int
+			Number of particles per batch
+		
+		active: int
+			Number of active batches
+		
+		inactive: int
+			Number of inactive batches
+		
+		geo: Geometry
+			Problem geometry configuration
+		
+		tally_dx: float, cm
+			Tally bin size to use
+		
+		tally_xmin: float, cm, optional
+			Where to begin tallying.
+			[Default: Geometry west edge]
+		
+		tally_xmax: float, cm, optional
+			Where to stop tallying.
+			[Default: Geometry east edge]
+		
+		save_to: str, optional
+			Where to save results to
+			[Default: None -> only print to stdout]
+		"""
 		self.procs = procs
 		self.particles = particles
 		self.active = active
@@ -36,6 +73,7 @@ class Multiprocessor:
 			xmax=tally_xmax,
 			dx=tally_dx,
 		)
+		self.save_to = save_to
 	
 	def _populate_fission_bank(self):
 		"""Guess the starting fission bank distribution
@@ -131,6 +169,7 @@ class Multiprocessor:
 		manager[worker.number] = result
 	
 	def run(self):
+		"""Run the simulation and save the results"""
 		worker_pool = self._partition()
 		processes: list[mp.Process] = [None]*self.procs
 		result_manager: dict[int, monty.TransportResult] = mp.Manager().dict()
@@ -152,16 +191,36 @@ class Multiprocessor:
 						print(f" ...keff: {result.keff:.5f}")
 						keff += result.keff
 						leakers += result.leakers
-		# TODO: Save results safely
-		print("Flux tally:")
-		print(self.flux_tally.scores)
-		print("Uncertainty:")
-		print(self.flux_tally.uncertainties)
-		keff /= (self.active*self.procs)
+		# Some summary data
 		total_particles = self.active*self.particles
+		keff /= (self.active*self.procs)
 		k_uncert = 1e5*keff*np.sqrt(total_particles - leakers)/total_particles
-		print(f"Final keff: {keff:.5f} +/- {k_uncert:.0f} pcm")
-		leak_ratio = leakers / total_particles
-		leak_uncert = np.sqrt(leakers) / (self.active*self.particles)
-		print(f"Leakage:    {leak_ratio:.2%} +/- {leak_uncert:.2%}")
+		leak_ratio = leakers/total_particles
+		leak_uncert = np.sqrt(leakers)/(self.active*self.particles)
+		# Save the results
+		if self.save_to:
+			report = open(os.path.join(self.save_to, "report.txt"), 'w')
+			streams = (sys.stdout, report)
+			np.savetxt(
+				os.path.join(self.save_to, "flux_tally.txt"),
+				self.flux_tally.scores
+			)
+			np.savetxt(
+				os.path.join(self.save_to, "flux_uncertainty.txt"),
+				self.flux_tally.uncertainties
+			)
+			with open(os.path.join(self.save_to, "summary.txt"), 'w') as f:
+				print(f"keff:    {keff:.5f} +/- {k_uncert:.0f} pcm", file=f)
+				print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=f)
+		else:
+			streams = (sys.stdout,)
+		for stream in streams:
+			print("Flux tally:", file=stream)
+			print(self.flux_tally.scores, file=stream)
+			print("Uncertainty:", file=stream)
+			print(self.flux_tally.uncertainties, file=stream)
+			print(f"Final keff: {keff:.5f} +/- {k_uncert:.0f} pcm", file=stream)
+			print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=stream)
+		if self.save_to:
+			report.close()
 	
