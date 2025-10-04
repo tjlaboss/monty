@@ -34,6 +34,15 @@ def get_arguments():
 	)
 	return ap.parse_args()
 
+def set_random_seed(seed):
+	"""Ensure reproducible results on my machine"""
+	if seed is None:
+		return
+	from random import seed as pyseed
+	from numpy.random import seed as npseed
+	pyseed(seed)
+	npseed(seed)
+
 
 def main():
 	args = get_arguments()
@@ -42,6 +51,7 @@ def main():
 	mats = monty.MaterialMapping(cfg[monty.keys.MATS])
 	geom = monty.Geometry(cfg[monty.keys.GEOM], mats)
 	settings = cfg[monty.keys.SETTINGS]
+	set_random_seed(cfg.get(monty.keys.SEED))
 	processor = monty.Multiprocessor(
 		procs=args.nprocs,
 		particles=settings[monty.keys.NPARTICLES],
