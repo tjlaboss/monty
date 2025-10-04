@@ -49,7 +49,7 @@ class Geometry:
 		self.w = config[keys.BOUND_W]
 		self.e = config[keys.BOUND_E]
 		self._width = 0
-		self.regions = {}  # ordered dict since Python 3.7
+		self.regions: dict[float, Region] = {}  # ordered dict since Python 3.7
 		for reg_cfg in config[keys.REGIONS]:
 			reg = Region.fromConfig(reg_cfg, materials)
 			self._width += reg.width

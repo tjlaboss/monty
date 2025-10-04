@@ -92,6 +92,8 @@ class TransportWorker:
 		"""
 		fission_bank = np.copy(fission_bank)
 		bank_size = len(fission_bank)
+		all_bank_indices = set(range(bank_size))
+		used_bank_indices = set()
 		fission_x = nprand.choice(
 			fission_bank,
 			size=self._size,
@@ -131,13 +133,17 @@ class TransportWorker:
 						eigenvalue_numer += region.material.kinf
 					# Update the fission bank
 					if self._size > bank_size > i:
-						# First fill the whole bank
-						fission_bank[i] = neutron.x
+						# If we have enough particles to fill the whole bank,
+						# then do that first.
+						j = i
+					elif unused_bank_indices := all_bank_indices - used_bank_indices:
+						# If not, fill the unused positions in a random order.
+						j = random.choice(tuple(unused_bank_indices))
 					else:
-						# Replace a random value,
-						# when the bank is full or cannot be filled
+						# Replace a random value
 						j = random.randrange(bank_size)
-						fission_bank[j] = neutron.x
+					fission_bank[j] = neutron.x
+					used_bank_indices.add(i)
 					# Particle is now absorbed: kill it
 					break
 		result = TransportResult()
