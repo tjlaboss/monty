@@ -5,6 +5,7 @@ A material with macroscopic cross sections
 """
 import random
 import math
+import collections.abc
 from monty import keys
 
 class Material:
@@ -55,3 +56,35 @@ class Material:
 		"""Sample the distance to the next interaction in this material"""
 		xi = random.random()
 		return -math.log(xi)/self._sigma_t
+
+
+class MaterialMapping(collections.abc.MutableMapping):
+	"""It's like a dict that can only hold materials"""
+	def __init__(self, cfg: dict):
+		self._content = {}
+		for key, spec in cfg.items():
+			mat = Material(
+				name=key,
+				sigma_a=spec[keys.SIGMA_A],
+				sigma_s=spec[keys.SIGMA_S],
+				nu_sigma_f=spec[keys.NU_SIGMA_F],
+			)
+			self._content[key] = mat
+	
+	def __getitem__(self, key):
+		return self._content[key]
+	
+	def __setitem__(self, key, value: Material):
+		assert isinstance(value, Material), \
+			"A MaterialMapping can only hold Materials."
+		self._content[key] = value
+	
+	def __delitem__(self, key):
+		del self._content[key]
+	
+	def __iter__(self):
+		return iter(self._content)
+	
+	def __len__(self):
+		return len(self._content)
+	
