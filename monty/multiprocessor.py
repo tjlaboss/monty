@@ -58,12 +58,34 @@ class Multiprocessor:
 			last_width = regmax
 			last_size = size
 		return fission_bank
-		
 	
-	def partition(self):
+	def _update_fission_bank(
+			self,
+			manager: dict[int, monty.TransportResult]
+	):
+		"""Update the fission bank using the latest batch of results"""
+		last_index = 0
+		bank_size = len(self.fission_bank)
+		update_sizes = (bank_size//self.procs)*np.ones(self.procs)
+		update_sizes[0] += bank_size % self.procs
+		for sample_size, result in zip(update_sizes, manager.values()):
+			len_sample_bank = len(result.fission_bank)
+			if sample_size == len_sample_bank:
+				bank_sample = result.fission_bank
+			else:
+				bank_sample = nprand.choice(
+					result.fission_bank,
+					size=sample_size,
+					replace=(sample_size > len_sample_bank)
+				)
+			next_index = last_index + sample_size
+			self.fission_bank[last_index:next_index] = bank_sample
+			last_index = next_index
+	
+	def _partition(self):
 		particles_per_worker = np.ones(self.procs)*(self.particles // self.procs)
 		particles_per_worker[0] = self.particles % self.procs
-		worker_pool = [None]*self.procs
+		worker_pool: list[monty.TransportWorker] = [None]*self.procs
 		last_index = 0
 		for i, ppw in range(self.procs):
 			worker_bee = monty.TransportWorker(
