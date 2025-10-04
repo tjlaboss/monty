@@ -8,6 +8,7 @@ python -m monty
 import monty
 import argparse
 import time
+import os
 from multiprocessing import cpu_count
 
 
@@ -36,6 +37,7 @@ def get_arguments():
 
 def main():
 	args = get_arguments()
+	os.makedirs(args.output, exist_ok=True)
 	cfg = monty.load_input_file(args.input)
 	mats = monty.MaterialMapping(cfg[monty.keys.MATS])
 	geom = monty.Geometry(cfg[monty.keys.GEOM], mats)
@@ -46,7 +48,8 @@ def main():
 		active=settings[monty.keys.NACTIVE],
 		inactive=settings[monty.keys.NINACTIVE],
 		tally_dx=cfg[monty.keys.TALS][monty.keys.TAL_RES],
-		geo=geom
+		geo=geom,
+		save_to=args.output
 	)
 	print("Processing...")
 	tick = time.time()
