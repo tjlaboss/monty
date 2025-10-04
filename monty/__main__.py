@@ -5,7 +5,9 @@ This is executed when the user runs
 python -m monty
 """
 
+import monty
 import argparse
+import time
 from multiprocessing import cpu_count
 
 
@@ -34,6 +36,23 @@ def get_arguments():
 
 def main():
 	args = get_arguments()
+	cfg = monty.load_input_file(args.input)
+	mats = monty.MaterialMapping(cfg[monty.keys.MATS])
+	geom = monty.Geometry(cfg[monty.keys.GEOM], mats)
+	settings = cfg[monty.keys.SETTINGS]
+	processor = monty.Multiprocessor(
+		procs=args.nprocs,
+		particles=settings[monty.keys.NPARTICLES],
+		active=settings[monty.keys.NACTIVE],
+		inactive=settings[monty.keys.NINACTIVE],
+		tally_dx=cfg[monty.keys.TALS][monty.keys.TAL_RES],
+		geo=geom
+	)
+	print("Processing...")
+	tick = time.time()
+	processor.run()
+	tock = time.time()
+	print(f"...Done in {tock - tick:.0f} seconds.")
 
 
 if __name__ == "__main__":
