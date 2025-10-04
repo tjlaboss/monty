@@ -66,7 +66,8 @@ class Multiprocessor:
 		"""Update the fission bank using the latest batch of results"""
 		last_index = 0
 		bank_size = len(self.fission_bank)
-		update_sizes = (bank_size//self.procs)*np.ones(self.procs)
+		update_sizes = np.ones(self.procs, dtype=int)
+		update_sizes *= (bank_size//self.procs)
 		update_sizes[0] += bank_size % self.procs
 		for sample_size, result in zip(update_sizes, manager.values()):
 			len_sample_bank = len(result.fission_bank)
@@ -83,14 +84,78 @@ class Multiprocessor:
 			last_index = next_index
 	
 	def _partition(self):
-		particles_per_worker = np.ones(self.procs)*(self.particles // self.procs)
-		particles_per_worker[0] = self.particles % self.procs
+		particles_per_worker = np.ones(self.procs, dtype=int)
+		particles_per_worker *= (self.particles // self.procs)
+		particles_per_worker[0] += self.particles % self.procs
 		worker_pool: list[monty.TransportWorker] = [None]*self.procs
 		last_index = 0
-		for i, ppw in range(self.procs):
+		for i, ppw in enumerate(particles_per_worker):
 			worker_bee = monty.TransportWorker(
 				number=i,
 				particle_range=range(last_index, last_index + ppw),
 				geo=self.geo,
 				flux_tally=self.flux_tally.clone()
 			)
+			last_index += ppw
+			worker_pool[i] = worker_bee
+		return worker_pool
+	
+	def _process(
+			self,
+			manager: mp.Manager,
+			worker: monty.TransportWorker,
+			active: bool,
+	):
+		params = {
+			"manager": manager,
+			"worker": worker,
+			"active": active,
+		}
+		proc = mp.Process(
+			target=self._run_batch,
+			kwargs=params,
+		)
+		return proc
+	
+	def _run_batch(
+			self,
+			manager: mp.Manager,
+			worker: monty.TransportWorker,
+			active: bool
+	):
+		result = worker.batch(self.fission_bank, active=active)
+		manager[worker.number] = result
+	
+	def run(self):
+		worker_pool = self._partition()
+		processes: list[mp.Process] = [None]*self.procs
+		result_manager: dict[int, monty.TransportResult] = mp.Manager().dict()
+		batch_dict = {False: self.inactive, True: self.active}
+		keff = 0.0
+		leakers = 0
+		for is_active, num_batches in batch_dict.items():
+			for batch in range(num_batches):
+				for i, worker_bee in enumerate(worker_pool):
+					proc = self._process(result_manager, worker_bee, active=is_active)
+					proc.start()
+					processes[i] = proc
+				for proc in processes:
+					proc.join()
+				self._update_fission_bank(result_manager)
+				if is_active:
+					for result in result_manager.values():
+						self.flux_tally.subsume_tally(result.flux_tally)
+						print(f" ...keff: {result.keff:.5f}")
+						keff += result.keff
+						leakers += result.leakers
+		# TODO: Save results safely
+		print("Flux tally:")
+		print(self.flux_tally.scores)
+		print("Uncertainty:")
+		print(self.flux_tally.uncertainties)
+		keff /= (self.active*self.procs)
+		print(f"Final keff: {keff:.5f}")
+		leak_ratio = leakers / (self.active*self.particles)
+		leak_uncert = np.sqrt(leakers) / (self.active*self.particles)
+		print(f"Leakage:    {leak_ratio:.2%} +/- {leak_uncert:.2%}")
+	
