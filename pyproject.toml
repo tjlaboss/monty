@@ -1,0 +1,12 @@
+[project]
+name = "monty"
+authors = [{name = "Travis J. Labossiere-Hickman", email = "travisl2@illinois.edu"}]
+readme = "readme.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version", "description"]
+dependencies = [
+    "numpy",
+    "ruamel.yaml",
+    "matplotlib",
+]
