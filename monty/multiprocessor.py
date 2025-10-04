@@ -215,6 +215,14 @@ class Multiprocessor:
 			with open(summary_path, 'w') as f:
 				print(f"keff:    {keff:.5f} +/- {k_uncert:.0f} pcm", file=f)
 				print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=f)
+			bin_bounds = np.concatenate((
+				self.flux_tally.lower_bounds,
+				np.array([self.flux_tally.xmax])
+			))
+			np.savetxt(
+				os.path.join(self.save_to, monty.filenames.BINS),
+				bin_bounds
+			)
 		else:
 			streams = (sys.stdout,)
 		for stream in streams:

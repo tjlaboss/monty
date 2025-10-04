@@ -53,6 +53,14 @@ class LinearFluxHistogramTally(Tally):
 		self._nbins = len(self._lower_bounds)
 		self._scores = np.zeros(self._nbins)
 	
+	@property
+	def xmin(self):
+		return self._xmin
+	
+	@property
+	def xmax(self):
+		return self._xmax
+	
 	@classmethod
 	def fromConfig(cls, cfg) -> "LinearFluxHistogramTally":
 		xmin, xmax = cfg[keys.TAL_RANGE]
