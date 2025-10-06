@@ -200,6 +200,7 @@ class Multiprocessor:
 		leak_ratio = leakers/total_particles
 		leak_uncert = np.sqrt(leakers)/(self.active*self.particles)
 		flux_uncertainties = self.flux_tally.uncertainties
+		percent_uncertainties = 100*flux_uncertainties/self.flux_tally.scores
 		bin_bounds = np.concatenate((
 			self.flux_tally.lower_bounds,
 			np.array([self.flux_tally.xmax])
@@ -230,8 +231,10 @@ class Multiprocessor:
 		for stream in streams:
 			print("Flux tally:", file=stream)
 			print(self.flux_tally.scores, file=stream)
-			print("Uncertainty:", file=stream)
+			print("Flux uncertainty:", file=stream)
 			print(flux_uncertainties, file=stream)
+			print("Relative flux uncertainty (%):")
+			print(percent_uncertainties)
 			print(f"Final keff: {keff:.5f} +/- {k_uncert:.0f} pcm", file=stream)
 			print(f"Leakage: {leak_ratio:.2%} +/- {leak_uncert:.2%}", file=stream)
 		if self.save_to:
