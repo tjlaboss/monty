@@ -33,5 +33,5 @@ tally:
 execution:
   seed: 1
   particles: 32000
-  inactive_batches: 5
-  active_batches: 10
+  inactive_batches: 80
+  active_batches:  160
